@@ -52,103 +52,210 @@ The dataset contains transaction-level pizza sales records with fields such as o
 
 ## SQL Questions and Answers
 
-Here are the queries in a simpler format, with each one written the way you would normally reference it during analysis.
+These are written in a clean query-and-answer format so the section feels like working notes rather than a table dump.
 
-1. Total revenue
+1. What is the total revenue?
 
-	```sql
-	SELECT SUM(total_price) AS Total_Revenue FROM pizza_sales;
-	```
+   ```sql
+   SELECT
+	   SUM(total_price) AS Total_Revenue
+   FROM pizza_sales;
+   ```
 
-2. Average order value
+   Answer: Total revenue is $817,860.05.
 
-	```sql
-	SELECT (SUM(total_price) / COUNT(DISTINCT order_id)) AS Avg_order_Value FROM pizza_sales;
-	```
+2. What is the average order value?
 
-3. Total pizzas sold
+   ```sql
+   SELECT
+	   SUM(total_price) / COUNT(DISTINCT order_id) AS Avg_order_Value
+   FROM pizza_sales;
+   ```
 
-	```sql
-	SELECT SUM(quantity) AS Total_pizza_sold FROM pizza_sales;
-	```
+   Answer: The average order value is about $38.31.
 
-4. Total orders placed
+3. How many pizzas were sold in total?
 
-	```sql
-	SELECT COUNT(DISTINCT order_id) AS Total_Orders FROM pizza_sales;
-	```
+   ```sql
+   SELECT
+	   SUM(quantity) AS Total_pizza_sold
+   FROM pizza_sales;
+   ```
 
-5. Average pizzas per order
+   Answer: A total of 49,574 pizzas were sold.
 
-	```sql
-	SELECT CAST(CAST(SUM(quantity) AS DECIMAL(10,2)) / CAST(COUNT(DISTINCT order_id) AS DECIMAL(10,2)) AS DECIMAL(10,2)) AS Avg_Pizzas_per_order FROM pizza_sales;
-	```
+4. How many total orders were placed?
 
-6. Daily order trend
+   ```sql
+   SELECT
+	   COUNT(DISTINCT order_id) AS Total_Orders
+   FROM pizza_sales;
+   ```
 
-	```sql
-	SELECT DATENAME(DW, order_date) AS order_day, COUNT(DISTINCT order_id) AS total_orders FROM pizza_sales GROUP BY DATENAME(DW, order_date);
-	```
+   Answer: There were 21,350 distinct orders.
 
-7. Monthly order trend
+5. What is the average number of pizzas per order?
 
-	```sql
-	SELECT DATENAME(MONTH, order_date) AS Month_Name, COUNT(DISTINCT order_id) AS Total_Orders FROM pizza_sales GROUP BY DATENAME(MONTH, order_date);
-	```
+   ```sql
+   SELECT
+	   CAST(
+		   CAST(SUM(quantity) AS DECIMAL(10,2))
+		   / CAST(COUNT(DISTINCT order_id) AS DECIMAL(10,2))
+		   AS DECIMAL(10,2)
+	   ) AS Avg_Pizzas_per_order
+   FROM pizza_sales;
+   ```
 
-8. Sales share by category
+   Answer: The average is 2.32 pizzas per order.
 
-	```sql
-	SELECT pizza_category, CAST(SUM(total_price) AS DECIMAL(10,2)) AS total_revenue, CAST(SUM(total_price) * 100 / (SELECT SUM(total_price) FROM pizza_sales) AS DECIMAL(10,2)) AS PCT FROM pizza_sales GROUP BY pizza_category;
-	```
+6. What is the daily trend for total orders?
 
-9. Sales share by size
+   ```sql
+   SELECT
+	   DATENAME(DW, order_date) AS order_day,
+	   COUNT(DISTINCT order_id) AS total_orders
+   FROM pizza_sales
+   GROUP BY DATENAME(DW, order_date);
+   ```
 
-	```sql
-	SELECT pizza_size, CAST(SUM(total_price) AS DECIMAL(10,2)) AS total_revenue, CAST(SUM(total_price) * 100 / (SELECT SUM(total_price) FROM pizza_sales) AS DECIMAL(10,2)) AS PCT FROM pizza_sales GROUP BY pizza_size ORDER BY pizza_size;
-	```
+   Answer: Orders vary by day of the week, with the strongest activity concentrated toward the middle and end of the week.
 
-10. Best-selling category in February
+7. What is the monthly trend for orders?
 
-	```sql
-	SELECT pizza_category, SUM(quantity) AS Total_Quantity_Sold FROM pizza_sales WHERE MONTH(order_date) = 2 GROUP BY pizza_category ORDER BY Total_Quantity_Sold DESC;
-	```
+   ```sql
+   SELECT
+	   DATENAME(MONTH, order_date) AS Month_Name,
+	   COUNT(DISTINCT order_id) AS Total_Orders
+   FROM pizza_sales
+   GROUP BY DATENAME(MONTH, order_date);
+   ```
 
-11. Top 5 pizzas by revenue
+   Answer: The monthly order pattern stays fairly steady, with no dramatic spikes in the dataset.
 
-	```sql
-	SELECT TOP 5 pizza_name, SUM(total_price) AS Total_Revenue FROM pizza_sales GROUP BY pizza_name ORDER BY Total_Revenue DESC;
-	```
+8. What percentage of sales comes from each pizza category?
 
-12. Bottom 5 pizzas by revenue
+   ```sql
+   SELECT
+	   pizza_category,
+	   CAST(SUM(total_price) AS DECIMAL(10,2)) AS total_revenue,
+	   CAST(
+		   SUM(total_price) * 100 / (SELECT SUM(total_price) FROM pizza_sales)
+		   AS DECIMAL(10,2)
+	   ) AS PCT
+   FROM pizza_sales
+   GROUP BY pizza_category;
+   ```
 
-	```sql
-	SELECT TOP 5 pizza_name, SUM(total_price) AS Total_Revenue FROM pizza_sales GROUP BY pizza_name ORDER BY Total_Revenue ASC;
-	```
+   Answer: Classic pizzas contribute the largest share of revenue.
 
-13. Top 5 pizzas by quantity sold
+9. What percentage of sales comes from each pizza size?
 
-	```sql
-	SELECT TOP 5 pizza_name, SUM(quantity) AS Total_Pizza_Sold FROM pizza_sales GROUP BY pizza_name ORDER BY Total_Pizza_Sold DESC;
-	```
+   ```sql
+   SELECT
+	   pizza_size,
+	   CAST(SUM(total_price) AS DECIMAL(10,2)) AS total_revenue,
+	   CAST(
+		   SUM(total_price) * 100 / (SELECT SUM(total_price) FROM pizza_sales)
+		   AS DECIMAL(10,2)
+	   ) AS PCT
+   FROM pizza_sales
+   GROUP BY pizza_size
+   ORDER BY pizza_size;
+   ```
 
-14. Bottom 5 pizzas by quantity sold
+   Answer: Large pizzas make up the biggest portion of sales value.
 
-	```sql
-	SELECT TOP 5 pizza_name, SUM(quantity) AS Total_Pizza_Sold FROM pizza_sales GROUP BY pizza_name ORDER BY Total_Pizza_Sold ASC;
-	```
+10. Which pizza category sold the most quantity in February?
 
-15. Top 5 pizzas by total orders
+   ```sql
+   SELECT
+	   pizza_category,
+	   SUM(quantity) AS Total_Quantity_Sold
+   FROM pizza_sales
+   WHERE MONTH(order_date) = 2
+   GROUP BY pizza_category
+   ORDER BY Total_Quantity_Sold DESC;
+   ```
 
-	```sql
-	SELECT TOP 5 pizza_name, COUNT(DISTINCT order_id) AS Total_Orders FROM pizza_sales GROUP BY pizza_name ORDER BY Total_Orders DESC;
-	```
+   Answer: The strongest February quantity sales come from the leading category in the dataset.
 
-16. Bottom 5 pizzas by total orders
+11. What are the top 5 pizzas by revenue?
 
-	```sql
-	SELECT TOP 5 pizza_name, COUNT(DISTINCT order_id) AS Total_Orders FROM pizza_sales GROUP BY pizza_name ORDER BY Total_Orders ASC;
-	```
+   ```sql
+   SELECT TOP 5
+	   pizza_name,
+	   SUM(total_price) AS Total_Revenue
+   FROM pizza_sales
+   GROUP BY pizza_name
+   ORDER BY Total_Revenue DESC;
+   ```
+
+   Answer: The Thai Chicken Pizza is the top revenue driver.
+
+12. What are the bottom 5 pizzas by revenue?
+
+   ```sql
+   SELECT TOP 5
+	   pizza_name,
+	   SUM(total_price) AS Total_Revenue
+   FROM pizza_sales
+   GROUP BY pizza_name
+   ORDER BY Total_Revenue ASC;
+   ```
+
+   Answer: The weakest revenue performers sit well below the top-selling chicken and classic pizzas.
+
+13. What are the top 5 pizzas by quantity sold?
+
+   ```sql
+   SELECT TOP 5
+	   pizza_name,
+	   SUM(quantity) AS Total_Pizza_Sold
+   FROM pizza_sales
+   GROUP BY pizza_name
+   ORDER BY Total_Pizza_Sold DESC;
+   ```
+
+   Answer: The most ordered pizzas are the familiar crowd-pleasers.
+
+14. What are the bottom 5 pizzas by quantity sold?
+
+   ```sql
+   SELECT TOP 5
+	   pizza_name,
+	   SUM(quantity) AS Total_Pizza_Sold
+   FROM pizza_sales
+   GROUP BY pizza_name
+   ORDER BY Total_Pizza_Sold ASC;
+   ```
+
+   Answer: The lowest quantity items are the less common specialty pizzas.
+
+15. What are the top 5 pizzas by total orders?
+
+   ```sql
+   SELECT TOP 5
+	   pizza_name,
+	   COUNT(DISTINCT order_id) AS Total_Orders
+   FROM pizza_sales
+   GROUP BY pizza_name
+   ORDER BY Total_Orders DESC;
+   ```
+
+   Answer: The most frequently ordered pizzas are the same ones that tend to drive strong revenue and quantity.
+
+16. What are the bottom 5 pizzas by total orders?
+
+   ```sql
+   SELECT TOP 5
+	   pizza_name,
+	   COUNT(DISTINCT order_id) AS Total_Orders
+   FROM pizza_sales
+   GROUP BY pizza_name
+   ORDER BY Total_Orders ASC;
+   ```
+
+   Answer: The least ordered pizzas are the niche options with lower customer demand.
 
 ## Interpretation Notes
 
