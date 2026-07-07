@@ -2,6 +2,14 @@
 
 A polished Power BI portfolio project focused on sales performance, menu mix, and product-level revenue patterns for a pizza business.
 
+## Dashboard Preview
+
+The screenshots below give a quick visual feel for the report without pushing the rest of the write-up too far down.
+
+![Dashboard screenshot 1](Screenshot%202026-07-08%20000124.png)
+
+![Dashboard screenshot 2](Screenshot%202026-07-08%20000143.png)
+
 ## Executive Summary
 
 This project analyzes pizza sales data to answer core commercial questions around revenue, order volume, product performance, category mix, and customer purchasing behavior. The goal is to turn raw transactional data into a clear business story that supports operational and revenue decisions.
@@ -40,16 +48,7 @@ The dataset contains transaction-level pizza sales records with fields such as o
 - [Sales dataset](dominos_sales.csv)
 - [Excel source file](dominos_sales_dataset.xlsx)
 - [Power BI dashboard file](dominos_sales_dashboard.pbix)
-- [SQL question set](dominos_sales_sql_queries.docx)
 - [Visual assets](dominos_sales_visual_assets/dashboard-icons)
-
-## Dashboard Screenshots
-
-These are the screenshots included in the workspace, and they show the dashboard in a more natural way than the old preview image.
-
-![Dashboard screenshot 1](Screenshot%202026-07-08%20000124.png)
-
-![Dashboard screenshot 2](Screenshot%202026-07-08%20000143.png)
 
 ## SQL Questions and Answers
 
